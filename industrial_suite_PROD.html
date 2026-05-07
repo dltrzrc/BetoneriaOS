@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industrial Suite Pro — OAuth 2.0 | UNIFIED</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --primary:#00D4FF;--accent:#00FF94;
+  --csn:#3b82f6;--csn-dim:rgba(59,130,246,.15);--csn-glow:rgba(59,130,246,.35);
+  --vot:#ef4444;--vot-dim:rgba(239,68,68,.15);--vot-glow:rgba(239,68,68,.35);
+  --warning:#FFB800;--danger:#FF4757;--ok:#22c55e;
+  --bg:#0A0E1A;--panel:#0F1628;--panel2:#151D35;--border:#1E2D50;
+  --text:#E8F0FF;--text-dim:#5A7099;--text-mid:#8BA3CC;
+  --mono:'Share Tech Mono',monospace;--display:'Barlow Condensed',sans-serif;--body:'Barlow',sans-serif;
+  --glow:0 0 20px #00D4FF33;--glow-sm:0 0 8px #00D4FF44;--radius:10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:.18;pointer-events:none;z-index:0;}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:58px;background:rgba(10,14,26,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);}
+.nav-brand{display:flex;align-items:center;gap:11px;}
+.nav-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--csn),var(--vot));display:flex;align-items:center;justify-content:center;font-weight:bold;}
+.nav-title{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;letter-spacing:-.3px;}
+.nav-ver{font-family:var(--mono);font-size:9px;color:var(--text-dim);}
+.nav-right{display:flex;align-items:center;gap:14px;}
+.nav-clock{font-family:var(--mono);font-size:11px;color:var(--text-dim);}
+.sync-badge{display:flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.25);border-radius:5px;font-family:var(--mono);font-size:9px;color:var(--primary);}
+.sync-badge.syncing{animation:pulse 1.2s ease-in-out infinite;}
+.sync-badge.error{background:rgba(255,71,87,.08);border-color:rgba(255,71,87,.25);color:var(--danger);}
+.sync-badge.drive{background:rgba(66,133,244,.08);border-color:rgba(66,133,244,.25);color:#4285f4;}
+@keyframes pulse{0%{opacity:.6}50%{opacity:1}100%{opacity:.6}}
+
+/* TABS */
+.tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:58px;z-index:40;overflow-x:auto;}
+.tab-btn{flex:0 0 auto;padding:13px 14px;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:none;border:none;border-bottom:2px solid transparent;color:var(--text-dim);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.tab-btn:hover{color:var(--text-mid);}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* LAYOUT */
+.app{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:22px 18px 60px;}
+.sec-label{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--text-dim);display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* KPI */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px;}
+.kpi-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+.kpi-lbl{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;}
+.kpi-val{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;line-height:1;}
+.kpi-sub{font-size:11px;color:var(--text-dim);margin-top:3px;}
+.kv-csn{color:var(--csn);}.kv-vot{color:var(--vot);}.kv-ok{color:var(--ok);}.kv-acc{color:#a78bfa;}.kv-warn{color:var(--warning);}
+
+/* BUTTON */
+.btn{padding:8px 16px;background:rgba(0,212,255,.08);border:1px solid var(--primary);border-radius:6px;color:var(--primary);font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .2s;}
+.btn:hover:not(:disabled){background:rgba(0,212,255,.15);box-shadow:0 0 12px rgba(0,212,255,.2);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-success{background:rgba(34,197,94,.08);border-color:var(--ok);color:var(--ok);}
+.btn-success:hover:not(:disabled){background:rgba(34,197,94,.15);}
+.btn-danger{background:rgba(255,71,87,.08);border-color:var(--danger);color:var(--danger);}
+.btn-danger:hover:not(:disabled){background:rgba(255,71,87,.15);}
+.btn-google{background:rgba(66,133,244,.1);border-color:#4285f4;color:#4285f4;}
+.btn-google:hover:not(:disabled){background:rgba(66,133,244,.2);}
+
+/* INPUT */
+.input-field{width:100%;padding:8px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--body);font-size:12px;}
+.input-field:focus{border-color:var(--primary);outline:none;box-shadow:0 0 8px rgba(0,212,255,.2);}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:20px;z-index:100;padding:12px 18px;background:var(--panel);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:11px;color:var(--text-mid);opacity:0;transform:translateY(20px);transition:all .3s;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.success{border-color:rgba(34,197,94,.3);color:var(--ok);}
+.toast.error{border-color:rgba(255,71,87,.3);color:var(--danger);}
+.toast.info{border-color:rgba(0,212,255,.3);color:var(--primary);}
+
+/* RESULT */
+.result-panel{background:var(--panel);border:1px solid var(--primary);border-radius:var(--radius);padding:20px;margin:16px 0;text-align:center;box-shadow:0 0 20px rgba(0,212,255,.1);animation:slideIn .3s ease-out;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.result-value{font-family:var(--mono);font-size:48px;color:var(--primary);text-shadow:0 0 20px rgba(0,212,255,.3);line-height:1;margin:10px 0;}
+.humidity-badge{display:inline-block;margin:10px 0;padding:6px 14px;border-radius:20px;font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;}
+.humidity-badge.low{background:rgba(0,255,148,.15);color:var(--accent);border:1px solid rgba(0,255,148,.4);}
+.humidity-badge.mid{background:rgba(255,184,0,.15);color:var(--warning);border:1px solid rgba(255,184,0,.4);}
+.humidity-badge.high{background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.4);}
+
+/* CHART */
+.chart-area{position:relative;height:140px;margin:12px 0;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px;}
+.tbl th{font-size:9px;letter-spacing:.2em;color:var(--text-dim);text-transform:uppercase;padding:8px;text-align:left;border-bottom:1px solid var(--border);}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--border);color:var(--text-mid);}
+.tbl tr:hover td{background:var(--panel2);}
+.tbl tr:first-child td{color:var(--text);}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:600px){.grid-2{grid-template-columns:1fr;}}
+
+/* OAUTH CARD */
+.oauth-card{background:linear-gradient(135deg,rgba(66,133,244,.1),rgba(51,103,214,.05));border:1px solid rgba(66,133,244,.25);border-radius:var(--radius);padding:20px;margin-bottom:20px;}
+.oauth-status{font-family:var(--mono);font-size:11px;padding:12px;background:var(--panel2);border-radius:6px;margin-bottom:16px;border-left:3px solid #4285f4;}
+.oauth-status.connected{border-left-color:var(--ok);}
+.oauth-status.disconnected{border-left-color:var(--danger);}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">◆</div>
+    <div>
+      <div class="nav-title">Industrial Suite Pro</div>
+      <div class="nav-ver">v3.1 OAUTH 2.0</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-clock" id="clock"></div>
+    <div id="user-info" style="display:none;font-family:var(--mono);font-size:9px;color:var(--text-dim);">
+      👤 <span id="user-name"></span>
+    </div>
+    <div class="sync-badge" id="sync-badge">
+      <span id="sync-dot">●</span>
+      <span id="sync-text">Local</span>
+    </div>
+  </div>
+</nav>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('batidas')">Batidas Silo</button>
+  <button class="tab-btn" onclick="switchTab('umidade')">Umidade (SPECTRO)</button>
+  <button class="tab-btn" onclick="switchTab('entrada')">Entrada Silos</button>
+  <button class="tab-btn" onclick="switchTab('historico')">Histórico</button>
+  <button class="tab-btn" onclick="switchTab('configuracao')">⚙️ Configuração</button>
+  <button class="tab-btn" onclick="switchTab('sincro')">Sincronização</button>
+</div>
+
+<div class="app">
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="tab-content active">
+    <div class="sec-label">Status Industrial</div>
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-lbl">Silo CSN</div>
+        <div class="kpi-val kv-csn" id="kpi-csn">--</div>
+        <div class="kpi-sub" id="kpi-csn-sub">kg</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Silo VOT</div>
+        <div class="kpi-val kv-vot" id="kpi-vot">--</div>
+        <div class="kpi-sub" id="kpi-vot-sub">kg</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Umidade Média</div>
+        <div class="kpi-val kv-acc" id="kpi-umid">--</div>
+        <div class="kpi-sub" id="kpi-umid-sub">%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Registros</div>
+        <div class="kpi-val kv-ok" id="kpi-records">0</div>
+        <div class="kpi-sub" id="kpi-records-sub">total</div>
+      </div>
+    </div>
+    <div class="sec-label" style="margin-top:32px;">Status de Sincronização</div>
+    <div id="sync-status" style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;font-family:var(--mono);font-size:11px;color:var(--text-mid);line-height:1.8;">
+      <div>✓ localStorage: ativo</div>
+      <div>✓ Dados: <strong id="storage-info">--</strong></div>
+      <div>✓ Google Drive: <strong id="drive-sync-status">desconectado</strong></div>
+      <div style="margin-top:12px;padding:12px;background:rgba(0,212,255,.05);border-left:2px solid var(--primary);border-radius:4px;">Sincronização automática a cada 30 segundos. Dados nunca são perdidos.</div>
+    </div>
+  </div>
+
+  <!-- BATIDAS SILO -->
+  <div id="batidas" class="tab-content">
+    <div class="sec-label">Medições de Altura — Silo LM</div>
+    
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+      <div style="margin-bottom:16px;">
+        <label style="font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:8px;">Selecionar Silo</label>
+        <select id="batida-silo" class="input-field" onchange="updateSiloVisual()">
+          <option value="csn">🔵 Silo 1 — CSN</option>
+          <option value="vot">🔴 Silo 2 — Votorantim</option>
+        </select>
+      </div>
+      
+      <div style="margin-bottom:18px;">
+        <label style="font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:8px;">Altura (LM)</label>
+        <div style="display:flex;gap:10px;">
+          <input type="number" id="batida-altura" class="input-field" placeholder="0.0" step="0.1" min="0" max="9.0" style="flex:1;">
+          <button class="btn btn-success" onclick="registrarBatida()" style="width:140px;">📍 Registrar</button>
+        </div>
+      </div>
+      
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:12px;padding:10px;background:rgba(0,212,255,.05);border-radius:4px;">
+        Escala: FUNIL (0.0) até 9.0 metros
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:20px;margin-bottom:20px;">
+      <!-- SILO VISUAL -->
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;min-height:400px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
+        <div style="position:relative;width:100%;max-width:120px;height:300px;border:2px solid var(--primary);border-radius:8px 8px 20px 20px;background:var(--panel2);overflow:hidden;margin-bottom:16px;box-shadow:0 0 20px rgba(0,212,255,.15);">
+          <div id="silo-fill" style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top, var(--csn), rgba(59,130,246,.5));height:0%;width:100%;transition:height 0.4s ease-out;"></div>
+          <div style="position:absolute;right:-28px;top:0;bottom:0;width:30px;display:flex;flex-direction:column;justify-content:space-between;padding:4px 0;font-family:var(--mono);font-size:8px;color:var(--text-dim);text-align:center;">
+            <div>9.0</div><div>8.0</div><div>7.0</div><div>6.0</div><div>5.0</div><div>4.0</div><div>3.0</div><div>2.0</div><div>1.0</div><div>FUNIL</div>
+          </div>
+          <div id="silo-line" style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);box-shadow:0 0 8px var(--accent);z-index:10;opacity:0.7;"></div>
+        </div>
+        
+        <div style="text-align:center;">
+          <div style="font-family:var(--display);font-weight:700;font-size:18px;color:var(--primary);margin-bottom:4px;" id="silo-atual">0.0 m</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);" id="silo-tonnage">0 ton</div>
+        </div>
+      </div>
+
+      <!-- TABELA CONVERSÃO -->
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;max-height:400px;overflow-y:auto;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:12px;letter-spacing:.1em;text-transform:uppercase;">Tabela LM → Tonnage</div>
+        <table class="tbl" style="font-size:10px;">
+          <thead>
+            <tr>
+              <th>Altura (m)</th>
+              <th>Tonnage</th>
+            </tr>
+          </thead>
+          <tbody id="batida-table">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO BATIDAS -->
+    <div class="sec-label">Histórico de Batidas</div>
+    <div id="batida-historico" style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;max-height:300px;overflow-y:auto;font-family:var(--mono);font-size:11px;">
+      <div style="text-align:center;color:var(--text-dim);">Nenhuma batida registrada</div>
+    </div>
+  </div>
+
+  <!-- UMIDADE / SPECTRO -->
+  <div id="umidade" class="tab-content">
+    <div class="sec-label">Análise de Umidade de Areia (380-437 nm)</div>
+    
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+      <div style="margin-bottom:18px;">
+        <label style="font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:8px;">Tipo de Areia</label>
+        <div id="sand-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        </div>
+      </div>
+      
+      <div style="margin-bottom:18px;">
+        <label style="font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:8px;">Comprimento de Onda (nm)</label>
+        <div style="display:flex;gap:10px;">
+          <input type="number" id="wavelength-input" class="input-field" placeholder="380-437" style="flex:1;">
+          <button class="btn" id="btn-calc" onclick="calcHumidity()" style="width:100px;">Calcular</button>
+        </div>
+      </div>
+      
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-success" id="btn-save" onclick="saveMeasurement()" disabled>💾 Salvar</button>
+        <button class="btn" onclick="clearUmid()">Limpar</button>
+      </div>
+    </div>
+
+    <div id="result-panel" style="display:none;"></div>
+
+    <div id="chart-panel" style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:none;">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:12px;letter-spacing:.1em;text-transform:uppercase;">Série Temporal (últimas 12)</div>
+      <div class="chart-area">
+        <canvas id="chart-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRADA DE DADOS -->
+  <div id="entrada" class="tab-content">
+    <div class="sec-label">Registrar Entrada Manual</div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;max-width:600px;">
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-family:var(--mono);font-size:10px;margin-bottom:6px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;">Silo</label>
+        <select id="entrada-silo" class="input-field">
+          <option value="csn">🔵 Silo 1 — CSN</option>
+          <option value="vot">🔴 Silo 2 — Votorantim</option>
+        </select>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-family:var(--mono);font-size:10px;margin-bottom:6px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;">Volume (kg)</label>
+        <input type="number" id="entrada-kg" class="input-field" placeholder="0">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="display:block;font-family:var(--mono);font-size:10px;margin-bottom:6px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;">Observação</label>
+        <input type="text" id="entrada-obs" class="input-field" placeholder="e.g. Batida automática">
+      </div>
+      <button class="btn btn-success" onclick="salvarEntrada()" style="width:100%;text-align:center;">Salvar Entrada</button>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div id="historico" class="tab-content">
+    <div class="sec-label">Histórico Consolidado</div>
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <button class="btn" onclick="exportJSON()">↓ JSON</button>
+      <button class="btn" onclick="exportCSV()">↓ CSV</button>
+      <button class="btn btn-danger" onclick="clearAllData()">🗑️ Limpar</button>
+    </div>
+    <div id="historico-list" style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;max-height:500px;overflow-y:auto;font-family:var(--mono);font-size:11px;color:var(--text-mid);">
+      <div style="text-align:center;color:var(--text-dim);">Carregando histórico...</div>
+    </div>
+  </div>
+
+  <!-- CONFIGURAÇÃO -->
+  <div id="configuracao" class="tab-content">
+    <div class="sec-label">Configuração de Silos</div>
+    
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+      <div style="font-family:var(--mono);font-size:12px;margin-bottom:20px;color:var(--text);font-weight:700;">🏭 Gerenciar Silos</div>
+      
+      <div id="silos-config-list" style="display:grid;gap:20px;margin-bottom:20px;">
+        <!-- Silos auto-render -->
+      </div>
+      
+      <button class="btn btn-success" onclick
